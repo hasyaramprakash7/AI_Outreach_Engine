@@ -60,3 +60,99 @@
 2026-06-11 15:35:45,094 [WARNING] ⚠️ Cannot update 'mailboxes.csv' because it is open in Excel. Close it soon!
 2026-06-11 15:35:45,094 [INFO] ✅ Email sent to bluxury999@gmail.com. Total sent today: 11
 2026-06-11 15:35:45,095 [INFO] === Outreach cycle complete ===
+2026-06-11 15:47:08,817 [INFO] === Starting Multi-Mailbox AI Outreach Engine ===
+2026-06-11 15:47:08,818 [INFO] 📅 Same day detected. Continuing with existing mailbox counts.
+2026-06-11 15:47:08,818 [INFO] Extracting text from resume...
+2026-06-11 15:47:08,860 [INFO] Extracted 3000 characters for AI context.
+2026-06-11 15:47:08,860 [INFO] Loaded 4 leads, 1 mailboxes. Already sent today: 7
+2026-06-11 15:47:08,860 [INFO] --- Processing bluxury@gmail.com (bluxury) ---
+2026-06-11 15:47:08,860 [INFO] Using mailbox hasyaprakash9908207554@gmail.com (7/30 sent today)
+2026-06-11 15:47:12,510 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 15:47:19,488 [INFO] Email sent cleanly (attempt 1)
+2026-06-11 15:47:19,489 [WARNING] ⚠️ Cannot update 'mailboxes.csv' because it is open in Excel. Close it soon!
+2026-06-11 15:47:19,489 [INFO] ✅ Email sent to bluxury@gmail.com. Total sent today: 8
+2026-06-11 15:47:19,489 [INFO] ⏳ Waiting 55s before next lead...
+2026-06-11 15:48:05,099 [INFO] === Starting Multi-Mailbox AI Outreach Engine ===
+2026-06-11 15:48:05,099 [INFO] 📅 Same day detected. Continuing with existing mailbox counts.
+2026-06-11 15:48:05,100 [INFO] Extracting text from resume...
+2026-06-11 15:48:05,143 [INFO] Extracted 3000 characters for AI context.
+2026-06-11 15:48:05,143 [INFO] Loaded 4 leads, 1 mailboxes. Already sent today: 7
+2026-06-11 15:48:05,144 [INFO] --- Processing bluxury@gmail.com (bluxury) ---
+2026-06-11 15:48:05,144 [INFO] Using mailbox hasyaprakash9908207554@gmail.com (7/30 sent today)
+2026-06-11 15:48:06,248 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 15:48:13,230 [INFO] Email sent cleanly (attempt 1)
+2026-06-11 15:48:13,232 [INFO] ✅ Email sent to bluxury@gmail.com. Total sent today: 8
+2026-06-11 15:48:13,232 [INFO] ⏳ Waiting 55s before next lead...
+2026-06-11 15:49:08,234 [INFO] --- Processing hasyaprakash7@gmail.com (ram) ---
+2026-06-11 15:49:08,235 [INFO] Using mailbox hasyaprakash9908207554@gmail.com (8/30 sent today)
+2026-06-11 15:49:09,557 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 15:49:16,665 [INFO] Email sent cleanly (attempt 1)
+2026-06-11 15:49:16,667 [INFO] ✅ Email sent to hasyaprakash7@gmail.com. Total sent today: 9
+2026-06-11 15:49:16,668 [INFO] ⏳ Waiting 46s before next lead...
+2026-06-11 15:50:02,669 [INFO] --- Processing bluxury1000@gmail.com (air space) ---
+2026-06-11 15:50:02,669 [INFO] Using mailbox hasyaprakash9908207554@gmail.com (9/30 sent today)
+2026-06-11 15:50:04,192 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 15:50:11,218 [INFO] Email sent cleanly (attempt 1)
+2026-06-11 15:50:11,219 [INFO] ✅ Email sent to bluxury1000@gmail.com. Total sent today: 10
+2026-06-11 15:50:11,219 [INFO] ⏳ Waiting 45s before next lead...
+2026-06-11 15:50:56,220 [INFO] --- Processing bluxury999@gmail.com (air1 234space) ---
+2026-06-11 15:50:56,220 [INFO] Using mailbox hasyaprakash9908207554@gmail.com (10/30 sent today)
+2026-06-11 15:50:57,709 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 15:51:04,530 [INFO] Email sent cleanly (attempt 1)
+2026-06-11 15:51:04,531 [INFO] ✅ Email sent to bluxury999@gmail.com. Total sent today: 11
+2026-06-11 15:51:04,531 [INFO] === Outreach cycle complete ===
+2026-06-11 21:22:59,559 [INFO] [Thread-26016] === Multi‑Mailbox AI Outreach Engine (Ultimate) ===
+2026-06-11 21:22:59,565 [INFO] [Thread-26016] 📅 Same day – continuing with existing counts.
+2026-06-11 21:22:59,566 [INFO] [Thread-26016] Extracting resume text for AI context...
+2026-06-11 21:22:59,608 [INFO] [Thread-26016] Leads: 5 | Mailboxes: 1 | Already sent today: 11 | Workers: 3
+2026-06-11 21:22:59,610 [INFO] [Thread-31564] 🚀 Sending to bluxury@gmail.com via hasyaprakash9908207554@gmail.com
+2026-06-11 21:23:03,444 [INFO] [Thread-31564] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 21:23:11,065 [INFO] [Thread-31564] ✅ Email sent to bluxury@gmail.com (attempt 1)
+2026-06-11 21:23:11,067 [INFO] [Thread-31564] ✅ Successfully delivered to bluxury@gmail.com
+2026-06-11 21:23:18,610 [INFO] [Thread-31564] 🚀 Sending to hasyaprakash7@gmail.com via hasyaprakash9908207554@gmail.com
+2026-06-11 21:23:19,866 [INFO] [Thread-31564] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 21:23:27,125 [INFO] [Thread-31564] ✅ Email sent to hasyaprakash7@gmail.com (attempt 1)
+2026-06-11 21:23:27,128 [INFO] [Thread-31564] ✅ Successfully delivered to hasyaprakash7@gmail.com
+2026-06-11 21:23:36,611 [INFO] [Thread-31564] 🚀 Sending to bluxury1000@gmail.com via hasyaprakash9908207554@gmail.com
+2026-06-11 21:23:37,873 [INFO] [Thread-31564] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 21:23:44,679 [INFO] [Thread-31564] ✅ Email sent to bluxury1000@gmail.com (attempt 1)
+2026-06-11 21:23:44,680 [INFO] [Thread-31564] ✅ Successfully delivered to bluxury1000@gmail.com
+2026-06-11 21:23:52,611 [INFO] [Thread-31564] 🚀 Sending to bluxury999@gmail.com via hasyaprakash9908207554@gmail.com
+2026-06-11 21:23:54,035 [INFO] [Thread-31564] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 21:24:00,685 [INFO] [Thread-31564] ✅ Email sent to bluxury999@gmail.com (attempt 1)
+2026-06-11 21:24:00,687 [INFO] [Thread-31564] ✅ Successfully delivered to bluxury999@gmail.com
+2026-06-11 21:24:11,612 [INFO] [Thread-31564] 🚀 Sending to bluxury1001@gmail.com via hasyaprakash9908207554@gmail.com
+2026-06-11 21:24:12,986 [INFO] [Thread-31564] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 21:24:20,371 [INFO] [Thread-31564] ✅ Email sent to bluxury1001@gmail.com (attempt 1)
+2026-06-11 21:24:20,372 [INFO] [Thread-31564] ✅ Successfully delivered to bluxury1001@gmail.com
+2026-06-11 21:24:20,373 [INFO] [Thread-26016] === Multi‑Threaded Outreach Cycle Complete ===
+2026-06-11 21:29:15,153 [INFO] [Thread-30028] === Multi‑Mailbox AI Outreach Engine (Ultimate) ===
+2026-06-11 21:29:15,154 [INFO] [Thread-30028] 📅 Same day – continuing with existing counts.
+2026-06-11 21:29:15,155 [INFO] [Thread-30028] Extracting resume text for AI context...
+2026-06-11 21:29:15,197 [INFO] [Thread-30028] Leads: 5 | Mailboxes: 1 | Already sent today: 16 | Workers: 3
+2026-06-11 21:29:15,198 [INFO] [Thread-33484] 🚀 Sending to bluxury@gmail.com via hasyaprakash9908207554@gmail.com
+2026-06-11 21:29:18,999 [INFO] [Thread-33484] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 21:29:25,806 [INFO] [Thread-33484] ✅ Email sent to bluxury@gmail.com (attempt 1)
+2026-06-11 21:29:25,808 [INFO] [Thread-33484] ✅ Successfully delivered to bluxury@gmail.com
+2026-06-11 21:29:25,809 [INFO] [Thread-33484] ⏳ Worker thread freezing for 52s to safeguard account integrity...
+2026-06-11 21:29:33,198 [INFO] [Thread-9260] 🚀 Sending to hasyaprakash7@gmail.com via hasyaprakash9908207554@gmail.com
+2026-06-11 21:29:34,331 [INFO] [Thread-9260] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 21:29:40,926 [INFO] [Thread-9260] ✅ Email sent to hasyaprakash7@gmail.com (attempt 1)
+2026-06-11 21:29:40,928 [INFO] [Thread-9260] ✅ Successfully delivered to hasyaprakash7@gmail.com
+2026-06-11 21:29:40,928 [INFO] [Thread-9260] ⏳ Worker thread freezing for 52s to safeguard account integrity...
+2026-06-11 21:29:53,199 [INFO] [Thread-23404] 🚀 Sending to bluxury1000@gmail.com via hasyaprakash9908207554@gmail.com
+2026-06-11 21:29:54,585 [INFO] [Thread-23404] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 21:30:01,626 [INFO] [Thread-23404] ✅ Email sent to bluxury1000@gmail.com (attempt 1)
+2026-06-11 21:30:01,628 [INFO] [Thread-23404] ✅ Successfully delivered to bluxury1000@gmail.com
+2026-06-11 21:30:01,629 [INFO] [Thread-23404] ⏳ Worker thread freezing for 58s to safeguard account integrity...
+2026-06-11 21:30:17,809 [INFO] [Thread-33484] 🚀 Sending to bluxury999@gmail.com via hasyaprakash9908207554@gmail.com
+2026-06-11 21:30:19,155 [INFO] [Thread-33484] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 21:30:25,863 [INFO] [Thread-33484] ✅ Email sent to bluxury999@gmail.com (attempt 1)
+2026-06-11 21:30:25,865 [INFO] [Thread-33484] ✅ Successfully delivered to bluxury999@gmail.com
+2026-06-11 21:30:25,865 [INFO] [Thread-33484] ⏳ Worker thread freezing for 55s to safeguard account integrity...
+2026-06-11 21:30:35,201 [INFO] [Thread-9260] 🚀 Sending to bluxury1001@gmail.com via hasyaprakash9908207554@gmail.com
+2026-06-11 21:30:36,471 [INFO] [Thread-9260] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 21:30:43,335 [INFO] [Thread-9260] ✅ Email sent to bluxury1001@gmail.com (attempt 1)
+2026-06-11 21:30:43,337 [INFO] [Thread-9260] ✅ Successfully delivered to bluxury1001@gmail.com
+2026-06-11 21:30:43,337 [INFO] [Thread-9260] ⏳ Worker thread freezing for 59s to safeguard account integrity...
+2026-06-11 21:31:42,338 [INFO] [Thread-30028] === Multi‑Threaded Outreach Cycle Complete ===
