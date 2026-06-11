@@ -1,0 +1,62 @@
+2026-06-11 15:06:56,000 [INFO] === Starting Multi-Mailbox AI Outreach Engine ===
+2026-06-11 15:06:56,002 [INFO] Extracting text from resume...
+2026-06-11 15:06:56,043 [INFO] Extracted 3000 characters (truncated to 3000)
+2026-06-11 15:06:56,043 [INFO] Loaded 1 leads, 1 mailboxes. Already sent today: 4
+2026-06-11 15:06:56,043 [INFO] --- Processing bluxury@gmail.com (bluxury) ---
+2026-06-11 15:06:56,043 [INFO] Using mailbox hasyaprakash9908207554@gmail.com (4/30 sent today)
+2026-06-11 15:07:00,251 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 15:07:00,251 [INFO] AI generated email body successfully.
+2026-06-11 15:07:07,569 [INFO] Email sent to bluxury@gmail.com (attempt 1)
+2026-06-11 15:07:07,572 [INFO] ✅ Email sent to bluxury@gmail.com. Total sent today: 5
+2026-06-11 15:07:07,573 [INFO] === Outreach cycle complete ===
+2026-06-11 15:10:59,695 [INFO] === Starting Multi-Mailbox AI Outreach Engine ===
+2026-06-11 15:10:59,701 [INFO] Extracting text from resume...
+2026-06-11 15:10:59,744 [INFO] Extracted 3000 characters (truncated to 3000)
+2026-06-11 15:10:59,744 [INFO] Loaded 2 leads, 1 mailboxes. Already sent today: 5
+2026-06-11 15:10:59,744 [INFO] --- Processing bluxury@gmail.com (bluxury) ---
+2026-06-11 15:10:59,745 [INFO] Using mailbox hasyaprakash9908207554@gmail.com (5/30 sent today)
+2026-06-11 15:11:01,195 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 15:11:01,196 [INFO] AI generated email body successfully.
+2026-06-11 15:11:09,378 [INFO] Email sent to bluxury@gmail.com (attempt 1)
+2026-06-11 15:11:09,381 [INFO] ✅ Email sent to bluxury@gmail.com. Total sent today: 6
+2026-06-11 15:11:09,382 [INFO] ⏳ Waiting 51s before next lead...
+2026-06-11 15:12:00,383 [INFO] --- Processing hasya@gmail.com (ram) ---
+2026-06-11 15:12:00,384 [INFO] Using mailbox hasyaprakash9908207554@gmail.com (6/30 sent today)
+2026-06-11 15:12:01,700 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 15:12:01,700 [INFO] AI generated email body successfully.
+2026-06-11 15:12:08,865 [INFO] Email sent to hasya@gmail.com (attempt 1)
+2026-06-11 15:12:08,868 [INFO] ✅ Email sent to hasya@gmail.com. Total sent today: 7
+2026-06-11 15:12:08,869 [INFO] === Outreach cycle complete ===
+2026-06-11 15:32:31,495 [INFO] === Starting Multi-Mailbox AI Outreach Engine ===
+2026-06-11 15:32:31,500 [INFO] 📅 Same day detected. Continuing with existing mailbox counts.
+2026-06-11 15:32:31,501 [INFO] Extracting text from resume...
+2026-06-11 15:32:31,544 [INFO] Extracted 3000 characters for AI context.
+2026-06-11 15:32:31,545 [INFO] Loaded 4 leads, 1 mailboxes. Already sent today: 7
+2026-06-11 15:32:31,545 [INFO] --- Processing bluxury@gmail.com (bluxury) ---
+2026-06-11 15:32:31,545 [INFO] Using mailbox hasyaprakash9908207554@gmail.com (7/30 sent today)
+2026-06-11 15:32:35,265 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 15:32:42,516 [INFO] Email sent cleanly (attempt 1)
+2026-06-11 15:32:42,516 [WARNING] ⚠️ Cannot update 'mailboxes.csv' because it is open in Excel. Close it soon!
+2026-06-11 15:32:42,516 [INFO] ✅ Email sent to bluxury@gmail.com. Total sent today: 8
+2026-06-11 15:32:42,516 [INFO] ⏳ Waiting 48s before next lead...
+2026-06-11 15:33:30,517 [INFO] --- Processing hasyaprakash7@gmail.com (ram) ---
+2026-06-11 15:33:30,518 [INFO] Using mailbox hasyaprakash9908207554@gmail.com (8/30 sent today)
+2026-06-11 15:33:31,956 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 15:33:38,857 [INFO] Email sent cleanly (attempt 1)
+2026-06-11 15:33:38,859 [WARNING] ⚠️ Cannot update 'mailboxes.csv' because it is open in Excel. Close it soon!
+2026-06-11 15:33:38,859 [INFO] ✅ Email sent to hasyaprakash7@gmail.com. Total sent today: 9
+2026-06-11 15:33:38,860 [INFO] ⏳ Waiting 58s before next lead...
+2026-06-11 15:34:36,861 [INFO] --- Processing bluxury1000@gmail.com (air space) ---
+2026-06-11 15:34:36,861 [INFO] Using mailbox hasyaprakash9908207554@gmail.com (9/30 sent today)
+2026-06-11 15:34:38,223 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 15:34:45,537 [INFO] Email sent cleanly (attempt 1)
+2026-06-11 15:34:45,537 [WARNING] ⚠️ Cannot update 'mailboxes.csv' because it is open in Excel. Close it soon!
+2026-06-11 15:34:45,538 [INFO] ✅ Email sent to bluxury1000@gmail.com. Total sent today: 10
+2026-06-11 15:34:45,538 [INFO] ⏳ Waiting 51s before next lead...
+2026-06-11 15:35:36,538 [INFO] --- Processing bluxury999@gmail.com (air1 234space) ---
+2026-06-11 15:35:36,538 [INFO] Using mailbox hasyaprakash9908207554@gmail.com (10/30 sent today)
+2026-06-11 15:35:38,093 [INFO] HTTP Request: POST http://127.0.0.1:11434/api/generate "HTTP/1.1 200 OK"
+2026-06-11 15:35:45,093 [INFO] Email sent cleanly (attempt 1)
+2026-06-11 15:35:45,094 [WARNING] ⚠️ Cannot update 'mailboxes.csv' because it is open in Excel. Close it soon!
+2026-06-11 15:35:45,094 [INFO] ✅ Email sent to bluxury999@gmail.com. Total sent today: 11
+2026-06-11 15:35:45,095 [INFO] === Outreach cycle complete ===

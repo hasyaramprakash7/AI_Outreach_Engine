@@ -1,216 +1,334 @@
+#!/usr/bin/env python3
+"""
+Multi-Mailbox AI Outreach Engine – Production Version with Auto‑Reset
+Sends personalized job application emails using local Ollama and rotating SMTP mailboxes.
+Automatically resets daily counters if run on a new day.
+"""
+
 import os
 import csv
 import time
 import random
 import smtplib
+import logging
+from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.mime.base import MIMEBase
 from email.encoders import encode_base64
+from typing import List, Dict, Optional
+
 import ollama
-import PyPDF2  # <-- NEW: The PDF extraction engine
+import PyPDF2
+from dotenv import load_dotenv
 
-# ==========================================
-# ⚙️ CORE ENGINE CONFIGURATION
-# ==========================================
-MAILBOX_CSV = "mailboxes.csv"
-LEADS_CSV = "leads.csv"
-RESUME_PATH = "Pentako_Hasya_Ram_Prakash.pdf"
-MODEL_NAME = "llama3.2"  # Ensure this model is pulled locally via Ollama
+# ----------------------------------------------------------------------
+# Configuration – loaded from .env or environment
+# ----------------------------------------------------------------------
+load_dotenv()
 
-# SMTP Settings for Google/Gmail
-SMTP_SERVER = "smtp.gmail.com"
-SMTP_PORT = 587
+# Files
+MAILBOX_CSV = os.getenv("MAILBOX_CSV", "mailboxes.csv")
+LEADS_CSV = os.getenv("LEADS_CSV", "leads.csv")
+RESUME_PATH = os.getenv("RESUME_PATH", "Pentako_Hasya_Ram_Prakash.pdf")
 
-# ==========================================
-# 📂 FILE HANDLING & MEMORY SYNC
-# ==========================================
-def load_csv_data(file_path):
-    """Reads a CSV file into a memory list of dictionaries."""
+# AI
+MODEL_NAME = os.getenv("OLLAMA_MODEL", "llama3.2")
+MAX_RESUME_CHARS = int(os.getenv("MAX_RESUME_CHARS", "3000"))
+
+# SMTP server (pre‑configured for Gmail)
+SMTP_SERVER = os.getenv("SMTP_SERVER", "smtp.gmail.com")
+SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
+
+# Throttle & limits
+GLOBAL_DAILY_LIMIT = int(os.getenv("GLOBAL_DAILY_LIMIT", "0"))
+MIN_THROTTLE_SEC = int(os.getenv("MIN_THROTTLE_SEC", "45"))
+MAX_THROTTLE_SEC = int(os.getenv("MAX_THROTTLE_SEC", "60"))
+RETRY_ATTEMPTS = int(os.getenv("RETRY_ATTEMPTS", "3"))
+RETRY_DELAY_SEC = int(os.getenv("RETRY_DELAY_SEC", "30"))
+
+# Logging
+LOG_FILE = os.getenv("LOG_FILE", "outreach.log")
+
+# ----------------------------------------------------------------------
+# Logging Setup
+# ----------------------------------------------------------------------
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    handlers=[
+        logging.StreamHandler(),
+        logging.FileHandler(LOG_FILE, encoding="utf-8"),
+    ],
+)
+logger = logging.getLogger(__name__)
+
+# ----------------------------------------------------------------------
+# File Handling & Auto-Reset Logic
+# ----------------------------------------------------------------------
+def load_csv(file_path: str) -> List[Dict[str, str]]:
+    """Load CSV and return list of dicts, ensuring required columns exist."""
     if not os.path.exists(file_path):
-        return []
-    with open(file_path, mode='r', encoding='utf-8') as f:
-        return list(csv.DictReader(f))
+        raise FileNotFoundError(f"Required file not found: {file_path}")
 
-def save_mailbox_state(mailboxes):
-    """Instantly rewrites the mailbox CSV to save updated daily counts to disk."""
-    if not mailboxes:
+    with open(file_path, encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames is None:
+            raise ValueError(f"CSV file {file_path} has no header row.")
+        return [row for row in reader]
+
+def save_csv(file_path: str, data: List[Dict[str, str]]) -> None:
+    """Write list of dicts back to CSV safely."""
+    if not data:
         return
-    fieldnames = mailboxes[0].keys()
-    with open(MAILBOX_CSV, mode='w', encoding='utf-8', newline='') as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(mailboxes)
+    fieldnames = list(data[0].keys())
+    try:
+        with open(file_path, mode="w", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(data)
+    except PermissionError:
+        logger.warning(f"⚠️ Cannot update '{file_path}' because it is open in Excel. Close it soon!")
 
-# ==========================================
-# 📄 NEW: RESUME EXTRACTION (RAG PIPELINE)
-# ==========================================
-def extract_resume_text(pdf_path):
-    """Opens your PDF, extracts all the text, and holds it in memory."""
-    print("📄 Scanning and extracting resume data into AI memory...")
+def check_and_reset_daily_counters(mailboxes: List[Dict[str, str]]) -> List[Dict[str, str]]:
+    """Checks the last modified date of the file. If it's a new day, resets counters to 0."""
+    if not os.path.exists(MAILBOX_CSV):
+        return mailboxes
+
+    # Get the last modified date of the file
+    file_mod_time = os.path.getmtime(MAILBOX_CSV)
+    file_date = datetime.fromtimestamp(file_mod_time).date()
+    today_date = datetime.now().date()
+
+    # If the last time we modified the file was yesterday or earlier, wipe counters!
+    if file_date < today_date:
+        logger.info("🌅 New day detected! Automatically resetting all mailbox counters to 0.")
+        for mb in mailboxes:
+            mb["sent_today"] = "0"
+        save_csv(MAILBOX_CSV, mailboxes)
+    else:
+        logger.info("📅 Same day detected. Continuing with existing mailbox counts.")
+        
+    return mailboxes
+
+# ----------------------------------------------------------------------
+# Resume Extraction
+# ----------------------------------------------------------------------
+def extract_resume_text(pdf_path: str) -> str:
+    """Extract text from a PDF resume, limited to MAX_RESUME_CHARS characters."""
+    if not os.path.exists(pdf_path):
+        raise FileNotFoundError(f"Resume PDF not found: {pdf_path}")
+
+    logger.info("Extracting text from resume...")
     try:
         text = ""
-        with open(pdf_path, 'rb') as file:
-            reader = PyPDF2.PdfReader(file)
+        with open(pdf_path, "rb") as f:
+            reader = PyPDF2.PdfReader(f)
             for page in reader.pages:
-                if page.extract_text():
-                    text += page.extract_text() + " "
-        
-        # We limit the text to 3000 characters to keep the AI processing extremely fast
-        return text[:3000] 
+                page_text = page.extract_text()
+                if page_text:
+                    text += page_text + " "
+        truncated = text[:MAX_RESUME_CHARS]
+        logger.info(f"Extracted {len(truncated)} characters for AI context.")
+        return truncated
     except Exception as e:
-        print(f"❌ Error reading PDF for AI context: {e}")
-        return ""
+        logger.error(f"Failed to extract PDF text: {e}")
+        raise
 
-# ==========================================
-# 🧠 UPGRADED LOCAL AI GENERATION (OLLAMA)
-# ==========================================
-def generate_ai_body(company, owner, role, resume_text):
-    """Prompts the local offline Ollama server using your actual resume data."""
+# ----------------------------------------------------------------------
+# AI Generation via Ollama
+# ----------------------------------------------------------------------
+def generate_email_body(company: str, owner: str, role: str, resume_text: str) -> str:
+    """Prompt Ollama to write a customised job application email."""
     prompt = f"""
-    You are an expert professional writing a job application email on my behalf. 
-    
-    Here is the raw text from my actual resume for context:
-    {resume_text}
+You are an expert professional writing a job application email on my behalf.
 
-    Based ONLY on my resume above, write a highly professional, concise email (under 120 words) to {owner} at {company} applying for the {role} position.
-    
-    CRITICAL INSTRUCTIONS:
-    1. Specifically mention 1 or 2 skills or past projects from my resume that perfectly match the {role} position.
-    2. State clearly that my full resume is attached to this email.
-    3. Ask politely to schedule an interview.
-    4. Do not use placeholders like '[Your Name]'. Write the natural email directly.
-    """
+Here is the raw text from my actual resume for context:
+{resume_text}
+
+Based ONLY on my resume above, write a highly professional, concise email (under 120 words) to {owner} at {company} applying for the {role} position.
+
+CRITICAL INSTRUCTIONS:
+1. Mention 1-2 skills/projects from my resume that match the {role} position.
+2. State that my full resume is attached.
+3. Politely ask to schedule an interview.
+4. Do NOT use placeholders like '[Your Name]'. Write the email directly.
+"""
     try:
         response = ollama.generate(model=MODEL_NAME, prompt=prompt)
-        return response['response'].strip()
+        body = response["response"].strip()
+        if not body:
+            raise ValueError("AI returned empty response")
+        return body
     except Exception as e:
-        print(f"⚠️ AI generation issue: {e}. Using fallback template.")
-        return f"Dear {owner},\n\nI am applying for the open {role} position at {company}. Please review my attached resume. I look forward to connecting.\n\nBest regards,"
+        logger.warning(f"AI generation failed: {e}. Using fallback template.")
+        return (
+            f"Dear {owner},\n\n"
+            f"I am writing to apply for the {role} position at {company}. "
+            f"Please find my detailed resume attached. I would welcome the opportunity to interview.\n\n"
+            f"Best regards,"
+        )
 
-# ==========================================
-# ✉️ NETWORK TRANSMISSION (SMTP)
-# ==========================================
-def dispatch_email(sender_info, target_email, company, text_body):
-    """Logs into the designated mailbox and pushes the packed payload."""
+# ----------------------------------------------------------------------
+# SMTP Dispatch with retry
+# ----------------------------------------------------------------------
+def send_email(
+    sender_email: str,
+    sender_password: str,
+    recipient: str,
+    subject: str,
+    body: str,
+    attachment_path: Optional[str] = None,
+) -> bool:
+    """Build and send an email via SMTP, with configurable retries."""
     msg = MIMEMultipart()
-    msg['From'] = sender_info['email']
-    msg['To'] = target_email
-    msg['Subject'] = f"Application for {company} - Interview Schedule Request"
-    
-    # Attach AI Text
-    msg.attach(MIMEText(text_body, 'plain'))
+    msg["From"] = sender_email
+    msg["To"] = recipient
+    msg["Subject"] = subject
+    msg.attach(MIMEText(body, "plain"))
 
-    # Attach PDF Resume
-    try:
-        with open(RESUME_PATH, "rb") as attachment:
-            part = MIMEBase("application", "octet-stream")
-            part.set_payload(attachment.read())
+    if attachment_path:
+        try:
+            with open(attachment_path, "rb") as f:
+                part = MIMEBase("application", "octet-stream")
+                part.set_payload(f.read())
             encode_base64(part)
-            part.add_header("Content-Disposition", f"attachment; filename={os.path.basename(RESUME_PATH)}")
+            part.add_header(
+                "Content-Disposition",
+                f'attachment; filename="{os.path.basename(attachment_path)}"',
+            )
             msg.attach(part)
-    except Exception as e:
-        print(f"❌ Resume attach failed: {e}")
-        return False
+        except Exception as e:
+            logger.error(f"Failed to attach resume: {e}")
+            return False
 
-    # Execute TLS Handshake and Send
+    for attempt in range(1, RETRY_ATTEMPTS + 1):
+        try:
+            with smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=30) as server:
+                server.starttls()
+                server.login(sender_email, sender_password)
+                server.sendmail(sender_email, recipient, msg.as_string())
+            logger.info(f"Email sent cleanly (attempt {attempt})")
+            return True
+        except Exception as e:
+            logger.error(f"SMTP error on attempt {attempt}/{RETRY_ATTEMPTS}: {e}")
+            if attempt < RETRY_ATTEMPTS:
+                time.sleep(RETRY_DELAY_SEC)
+    return False
+
+# ----------------------------------------------------------------------
+# Main Engine
+# ----------------------------------------------------------------------
+def main() -> None:
+    logger.info("=== Starting Multi-Mailbox AI Outreach Engine ===")
+
+    # 1. Load lists
     try:
-        server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT)
-        server.starttls()
-        server.login(sender_info['email'], sender_info['password'])
-        server.sendmail(sender_info['email'], target_email, msg.as_string())
-        server.quit()
-        return True
+        leads = load_csv(LEADS_CSV)
+        mailboxes = load_csv(MAILBOX_CSV)
     except Exception as e:
-        print(f"❌ Mailbox {sender_info['email']} failed network transmission: {e}")
-        return False
-
-# ==========================================
-# 🚀 MASTER EXECUTION LOOP
-# ==========================================
-def main():
-    # 1. System Boot & Verification
-    print("Initiating Multi-Mailbox AI Outreach Engine...")
-    leads = load_csv_data(LEADS_CSV)
-    mailboxes = load_csv_data(MAILBOX_CSV)
-
-    if not leads:
-        print(f"❌ Critical Error: Could not find '{LEADS_CSV}' or it is empty.")
-        return
-    if not mailboxes:
-        print(f"❌ Critical Error: Could not find '{MAILBOX_CSV}' or it is empty.")
-        return
-    if not os.path.exists(RESUME_PATH):
-        print(f"❌ Critical Error: Could not find '{RESUME_PATH}'.")
+        logger.critical(f"Failed to load data files: {e}")
         return
 
-    print(f"✅ Architecture online. Loaded {len(leads)} leads and {len(mailboxes)} rotation mailboxes.")
-    
-    # 2. Extract Resume Data into Memory
-    Pentako_Hasya_Ram_Prakash_content = extract_resume_text(RESUME_PATH)
-    
-    mailbox_index = 0  # Starting point for mailbox rotation pointer
-    
-    # 3. Iterate through Target Companies
+    if not leads or not mailboxes:
+        logger.critical("Data files are empty – aborting.")
+        return
+
+    # Validate mailbox columns
+    required_mailbox_cols = {"email", "password", "sent_today", "max_daily_limit"}
+    if not required_mailbox_cols.issubset(mailboxes[0].keys()):
+        missing = required_mailbox_cols - set(mailboxes[0].keys())
+        logger.critical(f"Mailbox CSV missing columns: {missing}")
+        return
+
+    # 2. RUN AUTO-RESET CHECK BEFORE DOING ANYTHING ELSE
+    mailboxes = check_and_reset_daily_counters(mailboxes)
+
+    # 3. Extract resume once
+    resume_text = extract_resume_text(RESUME_PATH)
+
+    # 4. Prepare tracking
+    total_sent_today = sum(int(mb["sent_today"]) for mb in mailboxes)
+    logger.info(f"Loaded {len(leads)} leads, {len(mailboxes)} mailboxes. "
+                f"Already sent today: {total_sent_today}")
+
+    mailbox_index = 0  # start rotation
+
     for lead_idx, lead in enumerate(leads):
-        target_email = lead['email'].strip()
-        company = lead['company_name'].strip()
-        owner = lead['owner_name'].strip()
-        role = lead['job_role'].strip()
-
-        print("\n" + "="*60)
-        print(f"⚡ Processing Lead [{lead_idx + 1}/{len(leads)}]: {target_email} ({company})")
-
-        # 4. Smart Availability Scan (The Gatekeeper)
-        active_mailbox = None
-        attempts = 0
-        
-        while attempts < len(mailboxes):
-            current_box = mailboxes[mailbox_index]
-            sent = int(current_box['sent_today'])
-            limit = int(current_box['max_daily_limit'])
-
-            if sent < limit:
-                active_mailbox = current_box
-                break
-            
-            # If current mailbox is full, step forward to the next one
-            mailbox_index = (mailbox_index + 1) % len(mailboxes)
-            attempts += 1
-
-        if not active_mailbox:
-            print("🛑 Execution suspended: ALL configured mailboxes have hit their maximum daily limits.")
+        # --- Global daily cap ---
+        if GLOBAL_DAILY_LIMIT > 0 and total_sent_today >= GLOBAL_DAILY_LIMIT:
+            logger.info("Global daily limit reached. Stopping.")
             break
 
-        print(f"🔄 Account Locked In -> {active_mailbox['email']} (Daily Usage: {active_mailbox['sent_today']}/{active_mailbox['max_daily_limit']})")
+        try:
+            company = lead.get("company_name", "").strip()
+            owner = lead.get("owner_name", "").strip()
+            role = lead.get("job_role", "").strip()
+            recipient = lead.get("email", "").strip()
 
-        # 5. Generate AI Content (Now passing the resume context!)
-        print("🧠 Local AI analyzing resume and generating tailored payload...")
-        ai_body = generate_ai_body(company, owner, role, Pentako_Hasya_Ram_Prakash_content)
+            if not all([company, owner, role, recipient]):
+                logger.warning(f"Lead #{lead_idx + 1} is missing required fields. Skipping.")
+                continue
 
-        # 6. Transmit Package
-        print(f"📨 Transmitting packet to {target_email}...")
-        success = dispatch_email(active_mailbox, target_email, company, ai_body)
+            logger.info(f"--- Processing {recipient} ({company}) ---")
 
-        # 7. Real-Time State Preservation
-        if success:
-            print("✅ Delivery Confirmed!")
-            # Increment memory counter and instantly save to disk
-            active_mailbox['sent_today'] = str(int(active_mailbox['sent_today']) + 1)
-            save_mailbox_state(mailboxes)
-        else:
-            print("⚠️ Transmission failed. Skipping to next lead.")
+            # --- Select an available mailbox ---
+            attempts = 0
+            active_mailbox = None
+            while attempts < len(mailboxes):
+                mb = mailboxes[mailbox_index]
+                sent = int(mb["sent_today"])
+                limit = int(mb["max_daily_limit"])
+                if sent < limit:
+                    active_mailbox = mb
+                    break
+                mailbox_index = (mailbox_index + 1) % len(mailboxes)
+                attempts += 1
 
-        # Advance pointer for the next lead to distribute load evenly
-        mailbox_index = (mailbox_index + 1) % len(mailboxes)
+            if not active_mailbox:
+                logger.warning("🛑 All configured mailboxes have hit their limits for today. Stopping.")
+                break
 
-        # 8. Human Mimicry Delay (Throttling)
-        if lead_idx < len(leads) - 1:
-            wait_time = random.randint(45, 60)
-            print(f"⏳ Engine Freezing for {wait_time} seconds to bypass automated spam filters...")
-            time.sleep(wait_time)
+            logger.info(f"Using mailbox {active_mailbox['email']} "
+                        f"({active_mailbox['sent_today']}/{active_mailbox['max_daily_limit']} sent today)")
 
-    print("\n🏁 Master processing cycle complete. Engine powering down.")
+            # --- Generate email body ---
+            body = generate_email_body(company, owner, role, resume_text)
+
+            # --- Send email ---
+            subject = f"Application for {company} – {role}"
+            success = send_email(
+                sender_email=active_mailbox["email"],
+                sender_password=active_mailbox["password"],
+                recipient=recipient,
+                subject=subject,
+                body=body,
+                attachment_path=RESUME_PATH,
+            )
+
+            # --- Update counters and save ---
+            if success:
+                active_mailbox["sent_today"] = str(sent + 1)
+                total_sent_today += 1
+                save_csv(MAILBOX_CSV, mailboxes)  # persist
+                logger.info(f"✅ Email sent to {recipient}. Total sent today: {total_sent_today}")
+            else:
+                logger.error(f"❌ Failed to send to {recipient} after {RETRY_ATTEMPTS} attempts.")
+
+            # --- Rotate mailbox for next lead ---
+            mailbox_index = (mailbox_index + 1) % len(mailboxes)
+
+            # --- Human‑like throttle ---
+            if lead_idx < len(leads) - 1:
+                delay = random.randint(MIN_THROTTLE_SEC, MAX_THROTTLE_SEC)
+                logger.info(f"⏳ Waiting {delay}s before next lead...")
+                time.sleep(delay)
+
+        except Exception as e:
+            logger.exception(f"Unexpected error processing lead #{lead_idx + 1}: {e}")
+            continue
+
+    logger.info("=== Outreach cycle complete ===")
 
 if __name__ == "__main__":
     main()
