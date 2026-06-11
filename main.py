@@ -15,7 +15,7 @@ import PyPDF2  # <-- NEW: The PDF extraction engine
 # ==========================================
 MAILBOX_CSV = "mailboxes.csv"
 LEADS_CSV = "leads.csv"
-RESUME_PATH = "my_resume.pdf"
+RESUME_PATH = "Pentako_Hasya_Ram_Prakash.pdf"
 MODEL_NAME = "llama3.2"  # Ensure this model is pulled locally via Ollama
 
 # SMTP Settings for Google/Gmail
@@ -147,7 +147,7 @@ def main():
     print(f"✅ Architecture online. Loaded {len(leads)} leads and {len(mailboxes)} rotation mailboxes.")
     
     # 2. Extract Resume Data into Memory
-    my_resume_content = extract_resume_text(RESUME_PATH)
+    Pentako_Hasya_Ram_Prakash_content = extract_resume_text(RESUME_PATH)
     
     mailbox_index = 0  # Starting point for mailbox rotation pointer
     
@@ -186,7 +186,7 @@ def main():
 
         # 5. Generate AI Content (Now passing the resume context!)
         print("🧠 Local AI analyzing resume and generating tailored payload...")
-        ai_body = generate_ai_body(company, owner, role, my_resume_content)
+        ai_body = generate_ai_body(company, owner, role, Pentako_Hasya_Ram_Prakash_content)
 
         # 6. Transmit Package
         print(f"📨 Transmitting packet to {target_email}...")
